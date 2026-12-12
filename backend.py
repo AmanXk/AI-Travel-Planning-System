@@ -35,6 +35,7 @@ def get_database_url():
     if not database_url:
         raise ValueError(
             "DATABASE_URL is missing. Please add your Render PostgreSQL External Database URL to .env"
+            
         )
 
     if "sslmode=" not in database_url:
