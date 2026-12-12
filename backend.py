@@ -25,7 +25,6 @@ from langchain_core.messages import (
 from langchain_groq import ChatGroq
 # from tools.tavily_tool import tavily_search
 # from tools.flight_tool import search_flights
-
 from mcp_client import tavily_mcp_search, aviation_mcp_call, extract_destination, forecast_mcp_search, weather_mcp_search
 
 
@@ -56,6 +55,7 @@ llm = ChatGroq(
 
 class TravelState(TypedDict):
     messages: Annotated[list[AnyMessage], operator.add]
+    weather_results : str
     user_query: str
     flight_results: str
     hotel_results: str
@@ -73,7 +73,23 @@ class TravelState(TypedDict):
 #         ],
 #         "llm_calls": state.get("llm_calls", 0) + 1
 #     }
+def flight_agent(state : TravelState):
+    query = state["user_query"]
+    flight_agent = tavily_mcp_search(query)
+    
+def flight_agent(state : TravelState):
+    query = state["user_query"]
+    flight_data = search_flight(query)
 
+    return {
+        "flight_results":flight_agent,
+        "messages": [
+            AIMessage(content = "flight results fetched")
+
+        ],
+        "llm_calls" : state.get("llm_calls",0) + 1
+
+    }
 FLIGHT_AGENT_PROMPT = """
 You are a travel flight expert.
 

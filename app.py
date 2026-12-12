@@ -7,7 +7,6 @@ from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel
-
 from backend import run_travel_agent
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -48,7 +47,7 @@ async def home(request: Request):
 
 
 @app.post("/api/travel")
-async def travel_planner(request_data: TravelRequest):
+def travel_planner(request_data: TravelRequest):
     try:
         user_message = request_data.message.strip()
 
@@ -75,6 +74,7 @@ async def travel_planner(request_data: TravelRequest):
                 "hotel_results": result["hotel_results"],
                 "itinerary": result["itinerary"],
                 "llm_calls": result["llm_calls"],
+                "weather_results": result["weather_results"]
             }
         )
 
@@ -104,12 +104,5 @@ async def health_check():
 async def favicon():
     return JSONResponse(content={})
 
-
-
 if __name__ == "__main__":
-    uvicorn.run(
-        "app:app",
-        host="127.0.0.1",
-        port=8000,
-        reload=True
-    )
+    uvicorn.run("app:app", host="127.0.0.1", port=8000)
